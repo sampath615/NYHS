@@ -84,7 +84,7 @@ public class PersionService {
 	 * {@inheritDoc}
 	 */
 	@SuppressWarnings("unchecked")
-	public PersonViewVO getPersonViewData(String stateNo, String date, BindingResult bindingResult,
+	public PersonViewVO getPersonViewData(String stateNo, String date, String searchId, BindingResult bindingResult,
 			UserObject userObject, String sessionID) {
 		Date stDt;
 
@@ -107,6 +107,7 @@ public class PersionService {
 		map.put("refCursor", cursor);
 		map.put("p_calling_app_name", "NYEHMS");
 		map.put("p_module_id", 16);
+        map.put("p_searchId", searchId);
 		map.put("p_worker_id", userObject.getWorkerId());
 		
 		List<PersonViewVO> personViewlist = new ArrayList<>();

@@ -1,21 +1,14 @@
 package gov.ny.state.doh.bhae.nyehms.web.spring.dao.administration;
 
+import static gov.ny.state.doh.bhae.nyehms.web.spring.jpa.NativeStatements.in;
+import static gov.ny.state.doh.bhae.nyehms.web.spring.jpa.NativeStatements.out;
 import static gov.ny.state.doh.bhae.nyehms.web.spring.jpa.Values.longValue;
 import static gov.ny.state.doh.bhae.nyehms.web.spring.jpa.Values.text;
 
 import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import org.json.simple.JSONObject;
@@ -164,6 +157,16 @@ public class SearchManageProfileDAO {
 				.map(row -> row.workerId() == null ? null : row.workerId().toString()).toList());
 	}
 
+    /**
+     * The worker id (as text) of the worker not ended with this e-mail address.
+     *
+     * @return the id, or null if there is none
+     * @throws IncorrectResultSizeDataAccessException if there are several (as before)
+     */
+    public String getUserLockStatus(long workerId) {
+        return users.findIsLockedByWorkerId(workerId);
+    }
+
 	/** Clears a notification column for all workers (ACTION_NAME, allow-listed). */
 	@Transactional
 	public void clearNotifications(Map<String, Object> inputParameterMap) {
@@ -261,7 +264,30 @@ public class SearchManageProfileDAO {
 		}).collect(toList());
 	}
 
-	// ---------------------------------------------------------------------------------------------------------------
+    /**
+     * revoking user grants after unlocking user lock status
+     * map.
+     */
+    public void revokeUserGrants(Map<Object, Object> map) {
+        List<Object> results = statements.call("manage_db_user_access.revoke_user_db_roles",
+                param(map.get("p_user_id"), Integer.class),
+                out(Integer.class));
+        map.put("p_code_out", results.get(2));
+    }
+
+    /**
+     * restoring user grants after locking user lock status
+     * map.
+     */
+    public void restoreUserGrants(Map<Object, Object> map) {
+        List<Object> results = statements.call("manage_db_user_access.restore_user_db_roles",
+                param(map.get("p_user_id"), Integer.class),
+                out(Integer.class));
+        map.put("p_code_out", results.get(2));
+    }
+
+
+    // ---------------------------------------------------------------------------------------------------------------
 
 	/**
 	 * The permissions of a worker region's role (UNION the worker region's permissions outside the role); {@code join}
@@ -300,6 +326,10 @@ public class SearchManageProfileDAO {
 				order by MODULE_NAME, SUB_MODULE_NAME, PERMISSION_DESC asc
 				""".formatted(role, join), row -> row, workerRegionId, workerRegionId));
 	}
+
+    public int isUserCoordinator(int workerId) {
+        return userRegions.findUserHasCoordinatorRole(workerId);
+    }
 
 	/**
 	 * The rows grouped as the former result map moduleAndPermissions grouped them (it has no id): one module per
@@ -403,4 +433,8 @@ public class SearchManageProfileDAO {
 	private static <T> java.util.stream.Collector<T, ?, List<T>> toList() {
 		return Collectors.toCollection(ArrayList::new);
 	}
+
+    private static NativeStatements.CallParam param(Object value, Class<?> nullType) {
+        return in(value, value == null ? nullType : value.getClass());
+    }
 }

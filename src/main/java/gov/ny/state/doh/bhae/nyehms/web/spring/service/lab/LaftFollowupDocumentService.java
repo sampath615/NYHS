@@ -169,7 +169,10 @@ public class LaftFollowupDocumentService {
 				Map<String, Object> emailObj = laftFollowupDocumentDAO.getResolveAndCommentsData(followupIdPk);
 				
 				message +=  " Document ID : " + emailObj.get("DOCUMENT_ID") + " on STATENO : " + emailObj.get("STATENO") + "<br>";
-				flaggedByEmail += emailObj.get("EMAIL_ADDR") + ",";
+				// the flagging user may have no email address in NYEHMS_USERS_VW; "null," would make the mail server reject the whole email
+				if (emailObj.get("EMAIL_ADDR") != null) {
+					flaggedByEmail += emailObj.get("EMAIL_ADDR") + ",";
+				}
 		}
 		
 		sendEmailOnResolveComments(flaggedByEmail, message, userObject);

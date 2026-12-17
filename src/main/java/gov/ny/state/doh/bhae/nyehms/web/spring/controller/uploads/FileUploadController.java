@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -120,7 +121,8 @@ public class FileUploadController {
 	
 	
 	@RequestMapping(value="/getCurrentStatenoDataFile", method = RequestMethod.POST)
-	public ModelAndView  getCurrentStatenoDataFile(HttpServletRequest request, @RequestParam("fileData") MultipartFile fileData, HttpServletResponse response, UserObject userObject){
+	public ModelAndView  getCurrentStatenoDataFile(HttpServletRequest request, @RequestParam("fileData") MultipartFile fileData,
+			@RequestParam(value = "downloadToken", required = false) String downloadToken, HttpServletResponse response, UserObject userObject){
 		
 		Map<String, String> targetMap = new HashMap<>();
 		
@@ -150,6 +152,8 @@ public class FileUploadController {
 			mav = new ModelAndView("generateCurrentStatenoData");
 			
 	        mav.addObject("currentStatenoData", currentStatenoData);
+
+	        addFileDownloadCookie(request, response, downloadToken);
 	        
 			
 		}
@@ -163,7 +167,8 @@ public class FileUploadController {
 	
 	
 	@RequestMapping(value="/getSTATENOHistoryDataFile", method = RequestMethod.POST)
-	public ModelAndView  getSTATENOHistoryDataFile(HttpServletRequest request, @RequestParam("fileData") MultipartFile fileData, HttpServletResponse response, UserObject userObject){
+	public ModelAndView  getSTATENOHistoryDataFile(HttpServletRequest request, @RequestParam("fileData") MultipartFile fileData,
+			@RequestParam(value = "downloadToken", required = false) String downloadToken, HttpServletResponse response, UserObject userObject){
 		
 		Map<String, String> targetMap = new HashMap<>();
 		
@@ -191,8 +196,10 @@ public class FileUploadController {
 		else{
 			
 			mav = new ModelAndView("generateStatenoHistoryData");
-			
+
 	        mav.addObject("statenoHistoryData", statenoHistoryData);
+
+	        addFileDownloadCookie(request, response, downloadToken);
 	        
 			
 		}
@@ -205,6 +212,23 @@ public class FileUploadController {
 	}
 	
 	
+	/**
+	 * A form that answers with a file download leaves the page as it is, so the page cannot see the result.
+	 * It sends a one-time token (downloadToken); returning it in the "fileDownloadToken" cookie, on the same
+	 * response as the file, tells the page (fileUpload.js, uploadFileForDownload) that the file was generated.
+	 */
+	private static void addFileDownloadCookie(HttpServletRequest request, HttpServletResponse response, String downloadToken) {
+		if (downloadToken == null || !downloadToken.matches("\\d{1,20}")) {
+			return;
+		}
+		Cookie cookie = new Cookie("fileDownloadToken", downloadToken);
+		String contextPath = request.getContextPath();
+		cookie.setPath(contextPath == null || contextPath.isEmpty() ? "/" : contextPath);
+		cookie.setMaxAge(120);
+		cookie.setSecure(request.isSecure());
+		response.addCookie(cookie);
+	}
+
 	@RequestMapping(value="/uploadRecordSearchSTATENOS", method = RequestMethod.POST)
 	public String  uploadRecordSearchSTATENOS(HttpServletRequest request, @RequestParam("fileData") MultipartFile fileData, Map<Object, Object> map, UserObject userObject) throws IOException{
 		

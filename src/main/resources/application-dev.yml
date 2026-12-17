@@ -25,7 +25,7 @@ nyehms:
   app:
     login-page: 'index'
     logout-url: '/hcs/index.html'
-    by-pass: false
+    by-pass: true
     load-schedulers: true
     environment-name: 'Devcommerce'
   # expected column layouts of uploaded files (UploadProperties)

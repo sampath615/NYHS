@@ -483,6 +483,63 @@ public class AdministrationService {
 			Map<Object, Object> inOutParameterMap = new HashMap<>();
 			inOutParameterMap.put("firstName", nyehmsUsersVO.getFirstName());
 			inOutParameterMap.put("lastName", nyehmsUsersVO.getLastName());
+
+
+
+            String lockStatus =  searchManageProfileDAO.getUserLockStatus(nyehmsUsersVO.getWorkerId());
+
+            inOutParameterMap.put("p_user_id", nyehmsUsersVO.getLegacyUid());
+
+            log.error("current Lock Status: {}, new lock status: {}", lockStatus, nyehmsUsersVO.getIsLocked());
+
+            if(!nyehmsUsersVO.getIsLocked().equals(lockStatus) && nyehmsUsersVO.getUserType().contains("BACKEND")) {
+
+                log.error("User lockstatus changing to {}", nyehmsUsersVO.getIsLocked());
+
+                if("Y".equals(nyehmsUsersVO.getIsLocked())) {
+                    searchManageProfileDAO.revokeUserGrants(inOutParameterMap);
+
+                    int statusCode=(Integer)inOutParameterMap.get("p_code_out");
+                    if(statusCode != 0) {
+
+                        String errorMessage = "Failed to lock the User status, please contact helpline";
+                        log.error(errorMessage);
+                        commonExceptionHandler.inspectDBTransacionResult(statusCode, errorMessage, bindingResult);
+                        throw new DataRetrievalFailureException(errorMessage);
+                    }
+
+                }else {
+                    searchManageProfileDAO.restoreUserGrants(inOutParameterMap);
+
+                    int statusCode=(Integer)inOutParameterMap.get("p_code_out");
+                    if(statusCode != 0) {
+                        String errorMessage = "Failed to unlock the User status, please contact helpline";
+                        log.error(errorMessage);
+                        commonExceptionHandler.inspectDBTransacionResult(statusCode, errorMessage, bindingResult);
+                        throw new DataRetrievalFailureException(errorMessage);
+                    }
+
+                }
+
+
+
+
+            }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 			inOutParameterMap.put("emailAddress", nyehmsUsersVO.getEmailAddress());
 			
 			inOutParameterMap.put("bureauStartDate", nyehmsUsersVO.getBureauStartDate());

@@ -82,7 +82,7 @@ public class PersonDAO {
 				param(map.get("p_date"), Timestamp.class),
 				textCursor(PersonResultMaps.PERSON_VIEW), textCursor(PersonResultMaps.PERSON_DOC_HISTORY),
 				param(map.get("p_calling_app_name"), String.class), param(map.get("p_module_id"), Integer.class),
-				param(map.get("p_worker_id"), String.class));
+				param(map.get("p_worker_id"), String.class), param(map.get("p_searchId"), String.class));
 		map.put("refCursor", results.get(3));
 		map.put("p_doc_timeline", results.get(4));
 		return new ArrayList<>();

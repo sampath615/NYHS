@@ -35,7 +35,7 @@
 								</span>		
 								
 							</div>
-							<div id="rawAcrfLabs${statusHNT.index}_acrfTestCodeOther" style="float:left; width:22%;<c:if test='${acrfRevison > 2013 || hivABTstNonTypDiff.otherTest == null || hivABTstNonTypDiff.otherTest == \"\"}'>display:none</c:if>">
+							<div id="rawAcrfLabs${statusHNT.index}_acrfTestCodeOther" style="float:left; width:22%;<c:if test='${acrfRevison > 2013 || empty hivABTstNonTypDiff.otherTest}'>display:none</c:if>">
 								 <span class="abtNTOtherDes" >
 									<span> Other </span> <form:input path="rawAcrfLabs[${statusHNT.index}].otherTest" id="rawAcrfLabs${statusHNT.index}_otherTest" value="${hivABTstNonTypDiff.otherTest}" class="standardInputSmallText3 abtNTOtherTestType" maxlength="40" title="Other test Type"/> 
 								</span>

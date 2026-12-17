@@ -40,6 +40,9 @@ public interface NyehmsUsersRepository extends JpaRepository<NyehmsUsers, Long> 
 	/** The short names of the unlocked workers not ended by {@code now}. */
 	List<LegacyUid> findByEndDateIsNullAndIsLockedOrEndDateAfterAndIsLocked(String isLocked, Timestamp now, String isLocked2);
 
+    /** finding user lock status by workerId. */
+    String findIsLockedByWorkerId(Long workerId);
+
 	/** The ids of the workers not ended by {@code now} with this e-mail address. */
 	List<WorkerId> findByEndDateIsNullAndEmailAddrOrEndDateAfterAndEmailAddr(String emailAddr, Timestamp now, String emailAddr2);
 

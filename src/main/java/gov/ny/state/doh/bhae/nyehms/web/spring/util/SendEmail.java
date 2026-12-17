@@ -93,34 +93,16 @@ public class SendEmail {
 		msg.setFrom(addressFrom);
 		
 		
-		InternetAddress[] addressTo = null;
-		
-		if(recipients != null && recipients.length > 0) {
-			
-			addressTo = new InternetAddress[recipients.length];
-			for (int i = 0; i < recipients.length; i++) {
-				addressTo[i] = new InternetAddress(recipients[i]);
-			}
-			
-		}
-		
-		msg.setRecipients(Message.RecipientType.TO, addressTo);
-		if(cc != null && cc.length > 0){
-			InternetAddress[] addressCC = new InternetAddress[cc.length];
-			for (int i = 0; i < cc.length; i++) {
-				addressCC[i] = new InternetAddress(cc[i]);
-			}
+		msg.setRecipients(Message.RecipientType.TO, addresses(recipients));
+		InternetAddress[] addressCC = addresses(cc);
+		if (addressCC != null) {
 			msg.setRecipients(Message.RecipientType.CC, addressCC);
 		}
-
-		if(bcc != null && bcc.length > 0){
-			InternetAddress[] addressBCC = new InternetAddress[bcc.length];
-			for (int i = 0; i < bcc.length; i++) {
-				addressBCC[i] = new InternetAddress(bcc[i]);
-			}
+		InternetAddress[] addressBCC = addresses(bcc);
+		if (addressBCC != null) {
 			msg.setRecipients(Message.RecipientType.BCC, addressBCC);
 		}
-		
+
 		msg.setSubject(subject);
 		msg.setContent(message, messageType);
 		send(msg);
@@ -235,30 +217,14 @@ public class SendEmail {
 			recipientEmailAddressesTo = null;
 		}
 		
-		InternetAddress[] addressTo = null;
-		
-		if(recipientEmailAddressesTo != null &&recipientEmailAddressesTo.length > 0) {
-			
-			addressTo = new InternetAddress[recipientEmailAddressesTo.length];
-			for (int i = 0; i < recipientEmailAddressesTo.length; i++) {
-				addressTo[i] = new InternetAddress(recipientEmailAddressesTo[i]);
-			}
-			
-		}
-		
-		msg.setRecipients(Message.RecipientType.TO, addressTo);
+		msg.setRecipients(Message.RecipientType.TO, addresses(recipientEmailAddressesTo));
 
-
-		String[] recipientEmailAddressesCC = null;
 
 		if (notificationList.get("C") != null) {
-			recipientEmailAddressesCC = notificationList.get("C").split(",");
-			
-			InternetAddress[] addressCC = new InternetAddress[recipientEmailAddressesCC.length];
-			for (int i = 0; i < recipientEmailAddressesCC.length; i++) {
-				addressCC[i] = new InternetAddress(recipientEmailAddressesCC[i]);
+			InternetAddress[] addressCC = addresses(notificationList.get("C").split(","));
+			if (addressCC != null) {
+				msg.setRecipients(Message.RecipientType.CC, addressCC);
 			}
-			msg.setRecipients(Message.RecipientType.CC, addressCC);
 		}
 				
 		BodyPart messageBodyPart2 = new MimeBodyPart();  
@@ -287,23 +253,9 @@ public class SendEmail {
 		messageBodyPart.setContent(message, "text/html");
 		
 		
-		InternetAddress[] addressTo = null;
-		
-		if(recipients != null && recipients.length > 0) {
-			
-			addressTo = new InternetAddress[recipients.length];
-			for (int i = 0; i < recipients.length; i++) {
-				addressTo[i] = new InternetAddress(recipients[i]);
-			}
-			
-		}
-		
-		msg.setRecipients(Message.RecipientType.TO, addressTo);
-		if(cc != null && cc.length > 0){
-			InternetAddress[] addressCC = new InternetAddress[cc.length];
-			for (int i = 0; i < cc.length; i++) {
-				addressCC[i] = new InternetAddress(cc[i]);
-			}
+		msg.setRecipients(Message.RecipientType.TO, addresses(recipients));
+		InternetAddress[] addressCC = addresses(cc);
+		if (addressCC != null) {
 			msg.setRecipients(Message.RecipientType.CC, addressCC);
 		}
 		
@@ -319,6 +271,36 @@ public class SendEmail {
 		msg.setSubject(subject);
 		msg.setContent(multipart);
 		send(msg);
+	}
+
+	/**
+	 * The usable addresses of a recipient list: trimmed, without empty entries and without the text "null"
+	 * (what string concatenation makes of a missing address, e.g. a user with no EMAIL_ADDR), duplicates removed.
+	 * One bad entry makes the mail server reject the whole message (501 5.1.3 Invalid address), so they are
+	 * skipped and logged instead. Returns null when nothing usable is left, so the header is not set.
+	 */
+	private static InternetAddress[] addresses(String[] list) throws MessagingException {
+		if (list == null) {
+			return null;
+		}
+		Map<String, String> kept = new java.util.LinkedHashMap<>();
+		for (String entry : list) {
+			String address = entry == null ? "" : entry.trim();
+			if (address.isEmpty() || "null".equalsIgnoreCase(address)) {
+				log.warn("Skipping empty email recipient in {}", java.util.Arrays.toString(list));
+				continue;
+			}
+			kept.putIfAbsent(address.toLowerCase(java.util.Locale.ROOT), address);
+		}
+		if (kept.isEmpty()) {
+			return null;
+		}
+		InternetAddress[] addresses = new InternetAddress[kept.size()];
+		int i = 0;
+		for (String address : kept.values()) {
+			addresses[i++] = new InternetAddress(address);
+		}
+		return addresses;
 	}
 
 	/**

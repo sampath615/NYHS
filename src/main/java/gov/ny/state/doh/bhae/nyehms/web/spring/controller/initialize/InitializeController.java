@@ -100,6 +100,12 @@ public class InitializeController {
             // X-Forwarded-For can contain multiple comma-separated IPs; the first is the original client
             ipAddress = ipAddress.split(",")[0].trim();
         }
+
+
+        java.util.Collections.list((request.getHeaderNames())).stream()
+                .filter((h -> !h.equalsIgnoreCase("cookie") && !h.equalsIgnoreCase("authorization")))
+                        .forEach(h ->log.error("appInitialize header[{}]=[{}]", h, request.getHeader(h)));
+
         log.info("appInitialize client IP [{}]", ipAddress);
 
         Object linkClickTime = new Timestamp(new Date().getTime());

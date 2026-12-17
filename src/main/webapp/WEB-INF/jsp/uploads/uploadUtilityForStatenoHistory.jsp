@@ -41,7 +41,10 @@
 				</c:when>
 			</c:choose>
 
-
+			<%-- filled by uploadFileForDownload() in fileUpload.js: the file download does not reload the page --%>
+			<div id="fileDownloadMessage" class="transactionMessage" style="display:none">
+				<span class="message"></span>
+			</div>
 
 
 			<div id="assignmentsReviewSearchCriteria" class="pT20 pB20">
@@ -59,9 +62,10 @@
 						
 						<span class="bold "> Upload File :</span>
 						<span class="mL10"> <input type="file"	id="updatedDispositionFile" name="fileData" ></span>
-						
+						<input type="hidden" id="statenoHistoryDownloadToken" name="downloadToken" value="" />
+
 						<span> <input
-							type="submit" class="inlineEditButton" value="Upload File" onclick="return uploadRecordSearchFile();"/>
+							type="submit" class="inlineEditButton" value="Upload File" onclick="return uploadFileForDownload('statenoHistoryDownloadToken', 'fileDownloadMessage');"/>
 
 						</span>
 						

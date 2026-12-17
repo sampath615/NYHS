@@ -274,7 +274,7 @@ public class MergeUnMergePersonController {
 	 * @param map
 	 * @return
 	 */
-	@RequestMapping(value="/getPersonViewData.json")
+	@RequestMapping(value="/getPersonViewData")
 	public String getPersonViewData(
 			HttpServletRequest request,
 			@RequestParam String duplicationId,

@@ -109,7 +109,7 @@ public class PersonController {
 		Map<Object, Object> targetMap= new HashMap<>();
 		BindingResult bindingResult = new MapBindingResult(targetMap, "targetMap");
 		log.debug(nyehmsLog+" stateNo is {} :: End Date is ::: {}", stateNo,endDate);
-		PersonViewVO personViewVO= personService.getPersonViewData(stateNo, endDate, bindingResult, userObject, session.getId());
+		PersonViewVO personViewVO= personService.getPersonViewData(stateNo, endDate, request.getParameter("searchId"), bindingResult, userObject, session.getId());
 		List<String> statenoHistoryObj = personService.getStatenoHistory(stateNo, bindingResult, userObject);
 		personViewVO.setbIndicatedDate(endDate);		
 		personViewVO.setStateNo(stateNo);

@@ -25,4 +25,7 @@ public class CodedYesNoUnk {
 
 	@Column(name = "ANS_DESC")
 	private String ansDesc;
+
+    @Column(name = "SORT_ORDER")
+    private String sortOrder;
 }

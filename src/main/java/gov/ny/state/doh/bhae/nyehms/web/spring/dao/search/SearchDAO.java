@@ -1,9 +1,5 @@
 package gov.ny.state.doh.bhae.nyehms.web.spring.dao.search;
 
-import static gov.ny.state.doh.bhae.nyehms.web.spring.jpa.NativeStatements.in;
-import static gov.ny.state.doh.bhae.nyehms.web.spring.jpa.NativeStatements.text;
-import static gov.ny.state.doh.bhae.nyehms.web.spring.jpa.NativeStatements.textCursor;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -24,6 +20,8 @@ import gov.ny.state.doh.bhae.nyehms.web.spring.jpa.NativeStatements.CallParam;
 import gov.ny.state.doh.bhae.nyehms.web.spring.jpa.NativeStatements.RowMapper;
 import gov.ny.state.doh.bhae.nyehms.web.spring.jpa.Rows;
 import lombok.RequiredArgsConstructor;
+
+import static gov.ny.state.doh.bhae.nyehms.web.spring.jpa.NativeStatements.*;
 
 /**
  * The person search (formerly a MyBatis mapper with the same name and methods; the callers are unchanged).
@@ -48,7 +46,7 @@ public class SearchDAO {
 	static final RowMapper<SearchPersonCriteriaVO> SEARCH_PERSON_ROWS = Rows.resultMap(SearchPersonCriteriaVO.class,
 			"STATENO", "stateNo", "FIRST_NAME", "firstName", "LAST_NAME", "lastName", "DATE_OF_BIRTH", "dateOfBirth",
 			"SSN", "ssn", "DIN", "din", "NYSID", "nysid", "DATE_OF_DEATH", "dateOfDeath",
-			"VISIBLE_TO_WORKER", "visibleToWorker", "flag_bad_or_same", "flaggedSameOrBadInd");
+			"VISIBLE_TO_WORKER", "visibleToWorker", "flag_bad_or_same", "flaggedSameOrBadInd", "V_SEARCH_ID", "searchId");
 
 	/** The cursor of PR_PERSON_SEARCH_QUICK as the former result map rowIdMap (type String): the RWID column of each row. */
 	static final RowMapper<String> ROW_ID_ROWS = row -> (String) row.get("RWID");
@@ -74,8 +72,9 @@ public class SearchDAO {
 	 * @param map as for {@link #searchPersonFields}
 	 */
 	public void searchPersonFieldsWithQuickSearch(Map<Object, Object> map) {
-		List<Object> results = statements.call("PKG_SEARCH.PR_PERSON_SEARCH_QUICK", searchParameters(map, textCursor(ROW_ID_ROWS)));
+		List<Object> results = statements.call("PKG_SEARCH.PR_PERSON_SEARCH_QUICK", quickSearchParameters(map, textCursor(ROW_ID_ROWS)));
 		map.put("refCursor", results.get(8));
+        map.put("v_search_id", results.get(11));
 	}
 
 	/** The 11 parameters of both search procedures; the cursor is the ninth. */
@@ -91,8 +90,27 @@ public class SearchDAO {
 				in(map.get("p_din"), String.class),
 				cursor,
 				in(map.get("p_worker_id"), Integer.class),
-				in(map.get("p_cityno"), String.class)};
+				in(map.get("p_cityno"), String.class)
+        };
 	}
+
+    /** The 11 parameters of both search procedures; the cursor is the ninth. */
+    private static CallParam[] quickSearchParameters(Map<Object, Object> map, CallParam cursor) {
+        return new CallParam[] {
+                in(map.get("p_stateno"), String.class),
+                in(map.get("p_first_name"), String.class),
+                in(map.get("p_last_name"), String.class),
+                in(map.get("p_date_of_birth"), java.sql.Date.class),             // #{..,jdbcType=DATE}: the text as given, a DATE null
+                in(map.get("p_date_of_death"), java.sql.Date.class),
+                in(map.get("p_ssn"), String.class),
+                in(map.get("p_nysid"), String.class),
+                in(map.get("p_din"), String.class),
+                cursor,
+                in(map.get("p_worker_id"), Integer.class),
+                in(map.get("p_cityno"), String.class),
+                out(Integer.class)
+        };
+    }
 
 	// native: a PL/SQL function and a scalar subquery selected FROM DUAL (JPQL has no select without an entity)
 	private static final String ACTIVE_STATENO = """
@@ -109,7 +127,7 @@ public class SearchDAO {
 
 	// native: STATENO_DOC_ATTR_METADATA has no entity and is read by ROWID; REGEXP_SUBSTR and a CASE FROM DUAL
 	private static final String QUICK_SEARCH_RESULTS = """
-			SELECT stateNo,
+			SELECT ${searchId} "searchId", stateNo,
 			                 ( SELECT CASE WHEN ( SELECT COUNT(*) FROM  nyehms_duplicate_statenos d WHERE     (   s.stateno = d.stateno_1 OR s.stateno = d.stateno_2) AND status_cd = 'NEW') >0
 			                          THEN 'S'
 			                          WHEN ( SELECT COUNT(*) FROM  nyehms_new_flagged_badmerge_vw d WHERE  d.stateno = s.stateno ) >0

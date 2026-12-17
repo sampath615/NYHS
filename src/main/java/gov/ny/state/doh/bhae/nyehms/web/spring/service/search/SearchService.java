@@ -31,14 +31,15 @@ public class SearchService {
 	private final DocumentDAO documentDAO;
 	private final CommonExceptionHandler commonExceptionHandler;
 
-	public List<String> getpersonSearchResultsRowIds(
+	public Map<Integer, List<String>> getpersonSearchResultsRowIds(
 			SearchPersonCriteriaVO searchPersonCriteriaVO, String searchBy,
 			String searchType, BindingResult result,
 			UserObject userObject, String sessionId){
 			
 			boolean errorFlag=false;
-			
-			List<String> searchResultsRowIds = new ArrayList<>();
+
+            Map<Integer, List<String>> searchResultsRowIdsMap = new HashMap<>();
+            List<String> searchResultsRowIds = new ArrayList<>();
 
 			try{
 				Map<Object,Object> map = new HashMap<>();
@@ -68,7 +69,7 @@ public class SearchService {
 						
 						commonExceptionHandler.inspectDBTransacionResult(-1, "No matches for the given the "+searchByCondition+".", result);
 						
-						return searchResultsRowIds;
+						return searchResultsRowIdsMap;
 					}
 					
 				}else if(_stateno != null && !"".equals(_stateno) && !_stateno.contains("*")){
@@ -90,12 +91,12 @@ public class SearchService {
 						
 						commonExceptionHandler.inspectDBTransacionResult(-1, "The "+searchByCondition+" you searched is no longer active", result);
 						
-						return searchResultsRowIds;
+						return searchResultsRowIdsMap;
 					}else if("-1".equals(_stateno) && CommonUtil.isNullOrEmpty(flagActive)){
 						
 						commonExceptionHandler.inspectDBTransacionResult(-1, "No matches for the given the "+searchByCondition+".", result);
 						
-						return searchResultsRowIds;
+						return searchResultsRowIdsMap;
 					}
 				}
 				
@@ -120,8 +121,12 @@ public class SearchService {
 				searchDAO.searchPersonFieldsWithQuickSearch(map);
 				
 				searchResultsRowIds = (List<String>)map.get("refCursor");
-				
-				if(searchResultsRowIds == null || searchResultsRowIds.size() == 0){
+
+                Integer rowId = (Integer)map.get("v_search_id");
+
+                searchResultsRowIdsMap.put(rowId, searchResultsRowIds);
+
+                if(searchResultsRowIds == null || searchResultsRowIds.size() == 0){
 					commonExceptionHandler.inspectDBTransacionResult(-1, "No documents found for the given criteria.", result);
 				}
 			
@@ -137,11 +142,11 @@ public class SearchService {
 				if(errorFlag)
 					commonExceptionHandler.inspectDBTransacionResult(-1, "Search failed, please contact helpline.", result);
 			}	
-			return searchResultsRowIds;
+			return searchResultsRowIdsMap;
 			
 	}
 	
-	public List<SearchPersonCriteriaVO> getpersonSearchResultsWithRowIds(
+	public List<SearchPersonCriteriaVO> getpersonSearchResultsWithRowIds(Integer searchId,
 			List<String> rowIdList, String sortByColumn, String sortOrder, BindingResult dummyBindingResult,
 			UserObject userObject, String sessionId){
 		
@@ -150,8 +155,8 @@ public class SearchService {
 		
 		
 		inputOutputParameterMap.put("sortByColumn", sortByColumn);
-		
-		inputOutputParameterMap.put("sortOrder", sortOrder);
+        inputOutputParameterMap.put("searchId", searchId);
+        inputOutputParameterMap.put("sortOrder", sortOrder);
 		
 		
 		List<SearchPersonCriteriaVO> searchResults = new ArrayList<>();

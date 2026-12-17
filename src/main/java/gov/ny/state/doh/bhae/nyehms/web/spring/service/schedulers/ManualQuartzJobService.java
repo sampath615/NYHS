@@ -984,12 +984,12 @@ public class ManualQuartzJobService {
 
 		inputParamters.put("address", pIDADDRESSLINE1);
 		
-		if (CommonUtil.isNullOrEmpty(pIDADDRESSLINE1)
-				&& !Optional.ofNullable(missingGenoTypeLabs).map(map -> map.get(ecrlsLabDocVO.getMSHLABPFI()))
-						.orElse(Collections.emptyList()).stream().anyMatch(ecrlsLabDocVO.getOBXLOINCCODE()::equals)){
-			errorCodes.add(55);
-			errors.add("Patient Address is missing ");
-		}
+//		if (CommonUtil.isNullOrEmpty(pIDADDRESSLINE1)
+//				&& !Optional.ofNullable(missingGenoTypeLabs).map(map -> map.get(ecrlsLabDocVO.getMSHLABPFI()))
+//						.orElse(Collections.emptyList()).stream().anyMatch(ecrlsLabDocVO.getOBXLOINCCODE()::equals)){
+//			errorCodes.add(55);
+//			errors.add("Patient Address is missing ");
+//		}
 
 		
 		

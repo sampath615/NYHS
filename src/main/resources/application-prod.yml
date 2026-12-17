@@ -40,3 +40,20 @@ nyehms:
     # discard-location: '/K:/Images/SCAN_DOCS/PROD/deleted/'    # [DISCARD_SCAN_FILE_LOCATION]
     # kex-algorithm: 'diffie-hellman-group14-sha256'    # [KexAlgorithm]
 
+  # NYEHMS datasources
+  db:
+    app:
+      url: 'jdbc:oracle:thin:@(DESCRIPTION_LIST=(LOAD_BALANCE=off)(FAILOVER=on)(DESCRIPTION=(CONNECT_TIMEOUT=5)(TRANSPORT_CONNECT_TIMEOUT=3)(RETRY_COUNT=3)(ADDRESS_LIST=(LOAD_BALANCE=on)(ADDRESS=(PROTOCOL=TCP)(HOST=espede-scan.health.ny.gov)(PORT=1521)))(CONNECT_DATA=(SERVICE_NAME=shadowprod_oltp.health.ny.gov)))(DESCRIPTION=(CONNECT_TIMEOUT=5)(TRANSPORT_CONNECT_TIMEOUT=3)(RETRY_COUNT=3)(ADDRESS_LIST=(LOAD_BALANCE=on)(ADDRESS=(PROTOCOL=TCP)(HOST=npede-scan.health.ny.gov)(PORT=1521)))(CONNECT_DATA=(SERVICE_NAME=shadowprod_oltp.health.ny.gov))))'
+      user: nyehms
+      password: 'ENC(IxyTW+DaDtvMspJ93PUw2cDh56LqifQ8LIbKJ0wO71hQ/EiJTrY=)'
+      schema: NYEHMS_OWNER
+    urs:
+      url: 'jdbc:oracle:thin:@(DESCRIPTION_LIST=(LOAD_BALANCE=off)(FAILOVER=on)(DESCRIPTION=(CONNECT_TIMEOUT=5)(TRANSPORT_CONNECT_TIMEOUT=3)(RETRY_COUNT=3)(ADDRESS_LIST=(LOAD_BALANCE=on)(ADDRESS=(PROTOCOL=TCP)(HOST=espede-scan.health.ny.gov)(PORT=1521)))(CONNECT_DATA=(SERVICE_NAME=shadowprod_oltp.health.ny.gov)))(DESCRIPTION=(CONNECT_TIMEOUT=5)(TRANSPORT_CONNECT_TIMEOUT=3)(RETRY_COUNT=3)(ADDRESS_LIST=(LOAD_BALANCE=on)(ADDRESS=(PROTOCOL=TCP)(HOST=npede-scan.health.ny.gov)(PORT=1521)))(CONNECT_DATA=(SERVICE_NAME=shadowprod_oltp.health.ny.gov))))'
+      user: nyehms
+      password: 'ENC(IxyTW+DaDtvMspJ93PUw2cDh56LqifQ8LIbKJ0wO71hQ/EiJTrY=)'
+    ehars:
+      url: 'jdbc:sqlserver://ophepi07.svc.ny.gov:1433;databaseName=ehars;encrypt=true;trustServerCertificate=true'
+      user: nyehms
+      password: 'ENC(dTrW/CYVlR2l2oO0eOmNdDkSS6v88fOwmrZXrX/vDA1ppIyPgA==)'
+
+

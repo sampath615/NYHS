@@ -4,7 +4,7 @@
 
 <c:forEach var="personObj" varStatus="varStatus"
 	items="${personObjects}" >
-	<c:set var="personViewNumber" value="${varStatus.index+1}" />
+	<c:set var="personViewNumber" > ${varStatus.index+1}</c:set>
 	<c:set var="personViewObj" value="${personObj.personViewVO}"
 		scope="request" />
 	<c:set var="personRisksObj" value="${personObj.personRisksVO}"

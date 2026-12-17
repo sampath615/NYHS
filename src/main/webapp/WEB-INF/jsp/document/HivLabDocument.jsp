@@ -371,7 +371,7 @@
 							External ID
 						</div>
 						<div style="float:left">
-							<form:input path="PIDPATIENTIDEXTERNAL"  class="standardInputMedText" mL5/>
+							<form:input path="PIDPATIENTIDEXTERNAL"  class="standardInputMedText mL5"/>
 						</div>
 					</div>				
 				</div>		

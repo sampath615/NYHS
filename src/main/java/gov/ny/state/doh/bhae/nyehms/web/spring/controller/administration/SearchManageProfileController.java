@@ -39,14 +39,18 @@ public class SearchManageProfileController {
 	 * @param request the HttpServletRequest reference
 	 * @return List of ModuleAndPermissionsVO instances
 	 */
-	@RequestMapping(value="/getModuleAndPermissions.json", method = RequestMethod.POST)
+	@RequestMapping(value="/getModuleAndPermissions", method = RequestMethod.POST)
 	public  String getModuleAndPermissions(@RequestParam long roleCode, Map<String, Object> resultMap, HttpServletRequest request, UserObject userObject){
 		
 		if(userObject==null) userObject= new UserObject();
 		
 		BindingResult bindingResult = new MapBindingResult(resultMap, "resultMap");
-		
-		List<ModuleAndPermissionsVO>  moduleAndPermissionsList= searchManageProfileService.getModuleAndPermissionsByRole(roleCode ,bindingResult, userObject);
+
+        String isUserCoordinator = searchManageProfileService.isUserCoordinator(userObject.getWorkerId());
+
+        resultMap.put("isUserCoordinator", isUserCoordinator);
+
+        List<ModuleAndPermissionsVO>  moduleAndPermissionsList= searchManageProfileService.getModuleAndPermissionsByRole(roleCode ,bindingResult, userObject);
 		
 		resultMap.put("moduleAndPermissionsList", moduleAndPermissionsList);
 		
@@ -59,19 +63,23 @@ public class SearchManageProfileController {
 		if(userObject==null) userObject= new UserObject();
 		
 		BindingResult bindingResult = new MapBindingResult(resultMap, "resultMap");
-		
-		GridObject jsonResponse = getGridObject.GetGrid(searchManageProfileService.getModuleAndPermissionsByWorkerRegionId(workerRegionId ,bindingResult, userObject, false));
+
+        GridObject jsonResponse = getGridObject.GetGrid(searchManageProfileService.getModuleAndPermissionsByWorkerRegionId(workerRegionId ,bindingResult, userObject, false));
 
 		return jsonResponse;
 	}
 	
 	
-	@RequestMapping(value="/getModuleAndPermissionsHTMLContentWorkerRegionId.json", method = RequestMethod.POST)
+	@RequestMapping(value="/getModuleAndPermissionsHTMLContentWorkerRegionId", method = RequestMethod.POST)
 	public  String  getModuleAndPermissionsHTMLContentWorkerRegionId(@RequestParam long workerRegionId, Map<String, Object> resultMap, HttpServletRequest request, UserObject userObject){
 		
 		if(userObject==null) userObject= new UserObject();
 		
 		BindingResult bindingResult = new MapBindingResult(resultMap, "resultMap");
+
+        String isUserCoordinator = searchManageProfileService.isUserCoordinator(userObject.getWorkerId());
+
+        resultMap.put("isUserCoordinator", isUserCoordinator);
 		
 		List<ModuleAndPermissionsVO>  moduleAndPermissionsList=  searchManageProfileService.getModuleAndPermissionsByWorkerRegionId(workerRegionId ,bindingResult, userObject, true);
 

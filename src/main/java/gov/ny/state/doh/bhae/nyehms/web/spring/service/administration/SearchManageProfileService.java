@@ -85,4 +85,8 @@ public class SearchManageProfileService {
 		return graphsHierarchyList;
 		
 	}
+
+    public String isUserCoordinator(int workerId) {
+        return searchManageProfileDAO.isUserCoordinator(workerId) > 0 ? "Coordinator": "Not A Coordinator" ;
+    }
 }

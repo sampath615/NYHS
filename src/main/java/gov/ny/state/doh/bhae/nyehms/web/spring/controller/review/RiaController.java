@@ -6,7 +6,9 @@ import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
+import gov.ny.state.doh.bhae.nyehms.web.spring.enums.AppConstants;
 import jakarta.servlet.http.HttpServletResponse;
 
 import org.json.simple.JSONObject;
@@ -380,7 +382,12 @@ public class RiaController {
 		mav.addObject("fromDate", fromDate);
 		mav.addObject("toDate", toDate);
 		mav.addObject("riaActivityRecords", riaActivityRecords);
-		
+
+		// $.fileDownload in NoAdditionalReport.js waits for these cookies to show its message
+		response.addCookie(new Cookie("filedownload", "true"));
+		response.addCookie(new Cookie("TRANSACTION_MESSAGE", CommonUtil.encodeCookieValue("Successfully generated the report.")));
+		response.addCookie(new Cookie("TRANSACTION_RESULT", AppConstants.NYEHM_TRANSACTION_SUCCESS_CODE.getName()));
+
         return mav;
            		
 	}

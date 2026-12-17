@@ -10,7 +10,8 @@
   Keep credentials out of this file. The Oracle driver (ojdbc11.jar) must be in $CATALINA_HOME/lib.
 
   The context path is taken from the WAR name, not from this file:
-  deploy as  doh2#applinks#nyehms.war  to keep the old context root /doh2/applinks/nyehms.
+  pom.xml builds doh7#applinks#nyehms#hims.war, so the app is served at /doh7/applinks/nyehms/hims.
+  Pages and JS must build URLs from the context path (contextPath / pageContext.request.contextPath), never hard-code it.
 -->
 <Context sessionCookiePath="/">
 

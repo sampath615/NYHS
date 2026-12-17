@@ -328,7 +328,7 @@
 							<div style="float: right; width: 55%">
 								<form:select id="DEATH_COUNTY"  path="stdNycDeathDoc.deathCounty" class="standardInputMedText "
 									maxlength="2">
-									<form:option value="" label="--- Select ---" />
+									<form:option value="" label="" />
 									<form:options items="${sessionScope.countyMap}" />
 								</form:select>
 							</div>

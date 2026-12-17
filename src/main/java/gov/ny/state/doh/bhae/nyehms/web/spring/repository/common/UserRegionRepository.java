@@ -24,4 +24,8 @@ public interface UserRegionRepository extends JpaRepository<UserRegion, Long> {
 	/** The role descriptions (distinct) of a worker region; a join of two entities, hence JPQL. */
 	@Query("select distinct r.roleDescription from CodedRole r, UserRegion u where u.roleCode = r.roleCode and u.workerRegionId = ?1")
 	List<String> findRoleDescriptions(Long workerRegionId);
+
+    /** The role descriptions (distinct) of a worker region; a join of two entities, hence JPQL. */
+    @Query("select count(*) from UserRegion u where u.workerId = ?1 and u.roleCode = 4 and (u.endDate is null or u.endDate > CURRENT_DATE  )")
+    int findUserHasCoordinatorRole(int workerRegionId);
 }

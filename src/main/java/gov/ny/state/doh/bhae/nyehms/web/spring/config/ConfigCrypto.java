@@ -52,8 +52,10 @@ public final class ConfigCrypto {
             return new String(plain, StandardCharsets.UTF_8);
         }
 
-        private static SecretKeySpec key(String base64Key) {
+        private static SecretKeySpec key(String base64Key) throws GeneralSecurityException {
+
             return new SecretKeySpec(Base64.getDecoder().decode(base64Key), "AES");
+
         }
         /** Developer tool: prints ENC(...) for the given password. */
         public static void main(String[] args) throws Exception {

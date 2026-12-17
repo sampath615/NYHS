@@ -89,7 +89,7 @@ public class SearchEngineController {
 			HttpServletRequest request)
 	{
 		HttpSession session = request.getSession();
-		session.removeAttribute("searchResultsRowIds");
+		session.removeAttribute("searchResultsRowIdMap");
 		return "SUCCESS";
 	}
 
@@ -112,26 +112,29 @@ public class SearchEngineController {
 		List<SearchPersonCriteriaVO> cursorout = null;
 		int totalRecordsCount = 0;
 		if("QUICK".equals(searchType)){
-			List<String> searchResultsRowIds = null;
+			Map<Integer, List<String>> searchResultsRowIdMap = null;
 			if(session.getAttribute("searchResultsRowIds") == null){
-				searchResultsRowIds = searchService.getpersonSearchResultsRowIds(
+                searchResultsRowIdMap = searchService.getpersonSearchResultsRowIds(
 						searchPersonCriteriaVO, searchBy, searchType, bindingResult,
 						userObject, userObject.getSessionId());
-				session.setAttribute("searchResultsRowIds", searchResultsRowIds);
+				session.setAttribute("searchResultsRowIdMap", searchResultsRowIdMap);
 			}else{
-				searchResultsRowIds = (List<String>)session.getAttribute("searchResultsRowIds");
+                searchResultsRowIdMap = (Map<Integer, List<String>>)session.getAttribute("searchResultsRowIds");
 			}
-			totalRecordsCount = searchResultsRowIds.size();
-			if(totalRecordsCount > 0){
-				if(CommonUtil.isNullOrEmpty(sidx )){
+			totalRecordsCount = searchResultsRowIdMap.size();
+			if(searchResultsRowIdMap != null && searchResultsRowIdMap.size() > 0){
+                Integer searchId = searchResultsRowIdMap.keySet().iterator().next();
+                List<String> searchResultsRowIds = searchResultsRowIdMap.get(searchId);
+
+                if(CommonUtil.isNullOrEmpty(sidx )){
 					int end_index = rows*page;
 					if(totalRecordsCount < end_index){
 						end_index = totalRecordsCount;
 					}
 					List<String> rowIdList = searchResultsRowIds.subList((page-1)*rows, end_index);
-					cursorout = searchService.getpersonSearchResultsWithRowIds(rowIdList, sidx, sord, bindingResult, userObject, userObject.getSessionId());
+					cursorout = searchService.getpersonSearchResultsWithRowIds(searchId, rowIdList, sidx, sord, bindingResult, userObject, userObject.getSessionId());
 				}else{
-					cursorout = searchService.getpersonSearchResultsWithRowIds(searchResultsRowIds, sidx, sord, bindingResult, userObject, userObject.getSessionId());
+					cursorout = searchService.getpersonSearchResultsWithRowIds(searchId, searchResultsRowIds, sidx, sord, bindingResult, userObject, userObject.getSessionId());
 				}
 			}
 		}else{

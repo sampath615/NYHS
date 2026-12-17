@@ -288,7 +288,7 @@
 		                   <span class="pL10"> 
 		                   
 		                   <form:select id="PERSON_COUNTY"    path="stdDeathDoc.personCounty" class="standardInputSmallText1">
-								        <form:option value="" label="--- Select ---" />
+								        <form:option value="" label="" />
 										<form:options items="${sessionScope.countyMap}"/>
 							    </form:select>
 							    

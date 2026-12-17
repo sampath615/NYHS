@@ -18,7 +18,7 @@
     </div>
 
 
-    <form method=post action="/doh7/applinks/nyehms/hims/web/login">
+    <form method=post action="${pageContext.request.contextPath}/web/login">
     <div id="loginPage">
         <div class="standardInputDiv">
             <div class="label110mrg">
